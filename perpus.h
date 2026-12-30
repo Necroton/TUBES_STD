@@ -104,6 +104,10 @@ void kembalikanBuku(ListAnggota &LA, string idAnggota, string kodeBuku, string t
 // I.S. ListAnggota LA, idAnggota, kodeBuku, tglKembali, pelanggaran, dan denda terdefinisi
 // F.S. Struk peminjaman aktif milik anggota tersebut untuk buku terkait diperbarui nilai tanggalKembali, pelanggaran, serta dendanya, dan stok buku bertambah 1
 
+void aturDenda(ListAnggota &LA, string idAnggota, int noRelasi, int kategori);
+// I.S. ListAnggota LA, idAnggota, noRelasi, dan kategori terdefinisi
+// F.S. Jika anggota dan relasi ditemukan, pelanggaran dan denda pada relasi tersebut diubah sesuai kategori (1: Buku Hilang 100000, 2: Buku Rusak 50000, 3: Telat Mengembalikan 20000)
+
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

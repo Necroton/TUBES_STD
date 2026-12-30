@@ -65,7 +65,7 @@ void deleteAnggota(ListAnggota &L, string idAnggota) {
         while (temp->firstRelasi != nullptr) {
             tempR = temp->firstRelasi;
 
-            if ((tempR->toBuku != nullptr) && (tempR->info.tanggalKembali == "-")) {
+            if ((tempR->toBuku != nullptr) && (tempR->info.tanggalKembali == "")) {
                 (tempR->toBuku)->info.stok = (tempR->toBuku)->info.stok + 1;
             }
 
@@ -91,6 +91,7 @@ void deleteAnggota(ListAnggota &L, string idAnggota) {
             temp->next = nullptr;
             temp->prev = nullptr;
         }
+        cout << "Data anggota berhasil dihapus!" << endl;
     }
 }
 
@@ -162,23 +163,66 @@ void kembalikanBuku(ListAnggota& LA, string idAnggota, string kodeBuku, string t
     adrAnggota P = searchAnggota(LA, idAnggota);
     if (P == NULL) {
         cout << "[GAGAL] Anggota " << idAnggota << " tidak ditemukan." << endl;
-        return;
-    }
+    } else {
+        adrRelasi R = P->firstRelasi;
+        bool ketemu = false;
 
-    adrRelasi R = P->firstRelasi;
-    while (R != NULL) {
-        // peminjaman aktif = buku cocok dan belum dikembalikan
-        if (R->toBuku->info.kodeBuku == kodeBuku && R->info.tanggalKembali == "") {
-            R->info.tanggalKembali = tglKembali;
-            R->info.pelanggaran = pelanggaran;
-            R->info.denda = denda;
-            R->toBuku->info.stok++;
-            cout << "[BERHASIL] " << P->info.nama << " mengembalikan \"" << R->toBuku->info.judul << "\"." << endl;
-            return;
+        while (R != NULL && ketemu == false) {
+            if (R->toBuku != nullptr && R->toBuku->info.kodeBuku == kodeBuku && R->info.tanggalKembali == "") {
+                R->info.tanggalKembali = tglKembali;
+                R->info.pelanggaran = pelanggaran;
+                R->info.denda = denda;
+                R->toBuku->info.stok++;
+                cout << "[BERHASIL] " << P->info.nama << " mengembalikan \"" << R->toBuku->info.judul << "\"." << endl;
+                ketemu = true;
+            } else {
+                R = R->nextRelasi;
+            }
         }
-        R = R->nextRelasi;
+
+        if (ketemu == false) {
+            cout << "[GAGAL] Tidak ada peminjaman aktif untuk buku " << kodeBuku << " milik " << idAnggota << "." << endl;
+        }
     }
-    cout << "[GAGAL] Tidak ada peminjaman aktif untuk buku " << kodeBuku << " milik " << idAnggota << "." << endl;
+}
+
+void aturDenda(ListAnggota &LA, string idAnggota, int noRelasi, int kategori)
+{
+    adrAnggota P;
+    adrRelasi R;
+    int i;
+
+    P = searchAnggota(LA, idAnggota);
+    if (P == nullptr) {
+        cout << "ID anggota tidak ditemukan" << endl;
+    } else {
+        R = P->firstRelasi;
+        i = 1;
+        while (R != nullptr && i < noRelasi) {
+            R = R->nextRelasi;
+            i = i + 1;
+        }
+
+        if (noRelasi < 1 || R == nullptr) {
+            cout << "Relasi tidak ditemukan" << endl;
+        } else {
+            if (kategori == 1) {
+                R->info.pelanggaran = "Buku Hilang";
+                R->info.denda = 100000;
+                cout << "Denda berhasil diatur!" << endl;
+            } else if (kategori == 2) {
+                R->info.pelanggaran = "Buku Rusak";
+                R->info.denda = 50000;
+                cout << "Denda berhasil diatur!" << endl;
+            } else if (kategori == 3) {
+                R->info.pelanggaran = "Telat Mengembalikan";
+                R->info.denda = 20000;
+                cout << "Denda berhasil diatur!" << endl;
+            } else {
+                cout << "Kategori pelanggaran tidak valid" << endl;
+            }
+        }
+    }
 }
 
 
@@ -235,48 +279,48 @@ void deleteBuku(ListAnggota& LA, ListBuku& LB, string kodeBuku)
 
     if (T == nullptr){
         cout << "Buku tidak ketemu";
-    }
+    } else {
+        while (p != nullptr){
+            r = p->firstRelasi;
+            prevR = nullptr;
 
-    while (p != nullptr){
-        r = p->firstRelasi;
-        prevR = nullptr;
-
-        while(r != nullptr){
-            if (r->toBuku == T){
-                delR = r;
-                if (prevR == nullptr){
-                    p->firstRelasi = r->nextRelasi;
-                    r = p->firstRelasi;
+            while(r != nullptr){
+                if (r->toBuku == T){
+                    delR = r;
+                    if (prevR == nullptr){
+                        p->firstRelasi = r->nextRelasi;
+                        r = p->firstRelasi;
+                    }else{
+                        prevR->nextRelasi = r->nextRelasi;
+                        r = prevR->nextRelasi;
+                    }
+                    delR->nextRelasi = nullptr;
+                    delR->toBuku = nullptr;
                 }else{
-                    prevR->nextRelasi = r->nextRelasi;
-                    r = prevR->nextRelasi;
+                    prevR = r;
+                    r = r->nextRelasi;
                 }
-                delR->nextRelasi = nullptr;
-                delR->toBuku = nullptr;
-            }else{
-                prevR = r;
-                r = r->nextRelasi;
             }
+            p = p->next;
         }
-        p = p->next;
-    }
 
-    if (LB.first == LB.last){
-        LB.first = nullptr;
-        LB.last = nullptr;
-    }else if (T == LB.first){
-        LB.first = T->next;
-        LB.first->prev = nullptr;
-        T->next = nullptr;
-    }else if (T == LB.last){
-        LB.last = T->prev;
-        LB.last->next = nullptr;
-        T->prev = nullptr;
-    }else{
-        T->prev->next = T->next;
-        T->next->prev = T->prev;
-        T->prev = nullptr;
-        T->next = nullptr;
+        if (LB.first == LB.last){
+            LB.first = nullptr;
+            LB.last = nullptr;
+        }else if (T == LB.first){
+            LB.first = T->next;
+            LB.first->prev = nullptr;
+            T->next = nullptr;
+        }else if (T == LB.last){
+            LB.last = T->prev;
+            LB.last->next = nullptr;
+            T->prev = nullptr;
+        }else{
+            T->prev->next = T->next;
+            T->next->prev = T->prev;
+            T->prev = nullptr;
+            T->next = nullptr;
+        }
     }
 }
 
@@ -313,10 +357,9 @@ void showAllData(ListAnggota LA)
     int i,j;
     p = LA.first;
     i = 1;
-    j = 1;
 
     if (LA.first == nullptr && LA.last == nullptr){
-        cout << "List anggota kosong";
+        cout << "List anggota kosong" <<endl;
     }
 
     while (p != nullptr){
@@ -331,6 +374,7 @@ void showAllData(ListAnggota LA)
 
         cout << "Rinciam Peminjaman" << endl;
         q = p->firstRelasi;
+        j = 1;
         if (q == nullptr){
             cout << "Tidak ada peminjaman" << endl;
         }else{

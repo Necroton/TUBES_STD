@@ -1,0 +1,11 @@
+# depslib dependency file v1.0
+1798603234 source:d:\tubes std\ak\projek_perpus\perpus.cpp
+	"perpus.h"
+	<iostream>
+
+1798603218 d:\tubes std\ak\projek_perpus\perpus.h
+	<iostream>
+
+1798605364 source:d:\tubes std\ak\projek_perpus\main.cpp
+	"perpus.h"
+
